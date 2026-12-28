@@ -18,9 +18,15 @@ async function draft(env, day, slug, mark) {
 }
 export async function run(env, now) {
   if (!env.BUTTONDOWN_API_KEY) return "no key yet";
-  // a test: one issue, to the publisher alone, and never scheduled. The request is erased first, so that a failure cannot repeat every ten minutes
-  const test = await env.STATE.get("preview");
-  if (test) { await env.STATE.delete("preview"); const id = await draft(env, test, `test-${+now}`, "(ניסיון) "); await call(env, "POST", `/${id}/send-draft`, { recipients: [env.OWNER] }); return `test of ${test} sent to the publisher`; }
+  // a test: one issue, to the publisher alone. "quiet <date>" mails nobody. The request is erased first, so that a failure cannot repeat every ten minutes
+  const test = /^(quiet )?(\S+)$/.exec(await env.STATE.get("preview") || "");
+  if (test) {
+    await env.STATE.delete("preview"); const id = await draft(env, test[2], `test-${+now}`, "(ניסיון) ");
+    if (!test[1]) await call(env, "POST", `/${id}/send-draft`, { recipients: [env.OWNER] });
+    // scheduling is tried a year ahead and taken back at once: it is the one step that cannot be seen in a test mail
+    await call(env, "PATCH", "/" + id, { status: "scheduled", publish_date: new Date(+now + 365 * 24 * HOUR).toISOString().slice(0, 19) + "Z" }); const back = await call(env, "PATCH", "/" + id, { status: "draft" });
+    return `test of ${test[2]} ${test[1] ? "mailed to nobody" : "sent to the publisher"}, scheduling works, now ${back.status}`;
+  }
   if (await env.STATE.get("hold")) return "on hold";
   if (resting(now)) return "resting";
   const days = (await json("index.json")).filter(d => /^\d{4}-\d\d-\d\d$/.test(d)).sort(), day = days[days.length - 1], age = (Date.parse(israel(now).day) - Date.parse(day)) / 864e5;
