@@ -1,0 +1,19 @@
+# A new issue is a commit that changes data/index.json. This hands it to the mailing service.
+name: Send the new issue
+on:
+  push:
+    branches: [main]
+    paths: [data/index.json]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: send   # two quick commits must not hand over the same issue twice
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/send_list.py
+        env:
+          BUTTONDOWN_API_KEY: ${{ secrets.BUTTONDOWN_API_KEY }}
+          OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
