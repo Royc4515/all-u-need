@@ -67,6 +67,17 @@ dialog.zoom img{display:block;margin:auto;background:#fff;width:max(100%,900px);
 @media(min-width:900px){.join .in{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 /* news in balanced columns: as a grid, one picture opened a hole the height of the picture in the next cell */
 @media(min-width:760px){.wire ol{display:block;columns:2;column-gap:56px}.wire li{break-inside:avoid}.wire li:first-child:nth-last-child(odd){column-span:all}}
+/* letters to the editors: what was answered in this issue, then the form. The form exists only on the website, once data/site.json says so */
+.mailbox{border-top:1px solid var(--rule)}.mailbox>.in{padding-block:40px 48px;display:grid;gap:8px 56px;align-content:start}.mailbox h2{font-size:clamp(1.9rem,7.4vw,2.7rem)}
+.printed{display:grid;gap:22px;margin-top:.8rem}.printed:empty{display:none}.one{border-inline-start:3px solid var(--ink);padding-inline-start:14px;display:grid;gap:6px;max-width:40rem}.one .ask1{font:700 1.25rem/1.35 var(--head);text-wrap:pretty}.one .say{line-height:1.55;text-wrap:pretty}.one .tagged{justify-self:start;background:var(--lit);color:var(--on-lit);padding:.1rem .5rem;font-size:.95rem}
+#box{display:grid;gap:12px;max-width:40rem;margin-top:.6rem}#box[hidden]{display:none}.mailbox .lead2{line-height:1.55;text-wrap:pretty;margin-top:.6rem;max-width:34rem}.printed:not(:empty)+#box{margin-top:30px}#box .t{font-weight:700}
+.kinds{border:0;margin:0;padding:0;min-width:0;display:flex;flex-wrap:wrap;gap:8px}.kinds legend{font-weight:700;padding:0;margin-bottom:8px}.kinds label{position:relative;display:inline-flex}.kinds input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.kinds span{min-height:44px;display:inline-flex;align-items:center;padding:.3rem .85rem;border:1px solid var(--ink);font-size:1rem}.kinds input:checked+span{background:var(--ink);color:var(--bg)}.kinds input:focus-visible+span{outline:3px solid var(--ink);outline-offset:3px}
+#box textarea{width:100%;min-height:128px;padding:.7rem .8rem;border:2px solid var(--ink);border-radius:0;background:var(--bg);font-size:1.08rem;line-height:1.55;resize:vertical;display:block}#box .about{font-size:1rem;line-height:1.45;color:var(--soft);display:flex;flex-wrap:wrap;gap:0 14px;align-items:center}#box .about[hidden]{display:none}#box .row{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:0}#box small{color:var(--soft);font-size:.95rem;line-height:1.5;text-wrap:pretty}
+.hp{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}button.more{border:0;background:none;padding:0;min-height:44px;font-weight:700;font-size:.98rem;text-decoration:underline;text-underline-offset:.2em;cursor:pointer}.foot button.tell{display:none}.has-box .foot button.tell{display:inline-flex;align-items:center}
+.priv{margin-top:14px}.priv summary{cursor:pointer;font-weight:700;padding-block:.6rem}.priv p{margin-top:.4rem;max-width:44rem;text-wrap:pretty}
+@media(min-width:900px){.mailbox>.in{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)}.printed{margin-top:0}#box{margin-top:0}}
+[data-look=paper] .mailbox{border-top:0}[data-look=paper] .mailbox h2{border-top:3px double var(--ink);padding-top:24px}[data-look=paper] #box :is(.kinds,.about,.t,small,textarea,#boxSaid),[data-look=paper] button.more,[data-look=paper] .priv{font-family:"IBM Plex Sans Hebrew","Segoe UI",Arial,sans-serif}[data-look=paper] #box textarea{border-width:1px;background:#F4EFE2}[data-look=paper] .mailbox .lead2,[data-look=paper] .one .say{font-size:1.2rem}[data-look=paper] .one .ask1{font-weight:500;font-size:1.35rem}
 /* the ad: a classified box, always labelled as one, always outside the journalism */
 .ad{border:1px solid var(--ink);outline:1px solid var(--ink);outline-offset:3px;max-width:34rem;margin:56px auto 20px;padding:20px 22px 16px;text-align:center;color:var(--ink)}
 .ad small{font-size:.85rem;color:var(--soft)}.ad h2{font-size:1.75rem;margin:.2rem 0 .7rem}.ad p{font-size:1.05rem;line-height:1.55;text-wrap:pretty}
@@ -123,7 +134,7 @@ background:linear-gradient(90deg,rgba(146,108,46,.17),rgba(146,108,46,.05) 14px,
 [data-look=paper] .pic img{background:none;mix-blend-mode:multiply}[data-look=paper] .pic.photo img{filter:saturate(.92) contrast(.94) brightness(1.14)}
 [data-look=paper] .wire{border-top:0}[data-look=paper] .wire .in{padding-top:0}[data-look=paper] .wire h2{border-top:3px double var(--ink);padding-top:24px}
 [data-look=paper] .wire .x{font-size:1.14rem;line-height:1.5}[data-look=paper] .post{border-color:var(--ink)}[data-look=paper] .post blockquote{font-weight:500}
-[data-look=paper] .turn{border-block:1px solid var(--ink)}[data-look=paper] .turn .job{font-size:1.4rem;line-height:1.5}
+[data-look=paper] .turn{border-block:1px solid var(--ink);background:none}[data-look=paper] .turn .job{font-size:1.4rem;line-height:1.5}
 [data-look=paper] .ask textarea{background:#F4EFE2;border-width:1px;font-size:1.15rem}[data-look=paper] .ask .top{border-bottom-width:1px}
 [data-look=paper] .ad{border-color:var(--red);outline-color:var(--red)}[data-look=paper] .ad h2{color:var(--red)}[data-look=paper] .shelf a{background:none;color:var(--ink);border:1px solid var(--ink)}[data-look=paper] .shelf .no{border-bottom:1px solid var(--ink);padding-bottom:4px}
 [data-look=paper] .arch{padding-top:52px}[data-look=paper] .lanes{border-top-width:1px}[data-look=paper] .lane .cell i.now{box-shadow:0 0 0 1.5px var(--ink)}
@@ -266,6 +277,17 @@ background:linear-gradient(90deg,rgba(146,108,46,.17),rgba(146,108,46,.05) 14px,
     <div class="ask" id="askBox"><div class="top"><div><h3>נוי שואל</h3><p class="q" id="q"></p></div><canvas class="noy" id="noyAsk" role="img" aria-label="נוי רון מרים גבה"></canvas></div>
       <div><p class="hint" id="hint">התשובה היא בשבילכם. היא נשמרת רק אצלכם, ואף אחד אחר לא רואה אותה.</p><textarea id="answer" maxlength="1200" aria-labelledby="q" aria-describedby="hint"></textarea><div class="row"><button class="btn on" id="send" type="button">לשמור</button><span id="sent" role="status"></span></div></div></div>
   </div></section>
+  <section class="mailbox" id="mailbox" hidden><div class="in">
+    <div><h2>פניות למערכת</h2><p class="lead2" id="boxLead" hidden>שאלה, בקשה, רעיון לנושא או תיקון, הכול מתקבל. הפנייה מגיעה למו״ל ולצוות ה-⁠AI שעורך את המגזין, והם עוברים עליה לפני הגיליון הבא.</p></div>
+    <div><div class="printed" id="printed"></div>
+    <form id="box" novalidate hidden>
+      <fieldset class="kinds"><legend>על מה הפנייה</legend><label><input type="radio" name="kind" value="question" checked><span>שאלה או הערה</span></label><label><input type="radio" name="kind" value="topic"><span>רעיון או בקשה לנושא</span></label><label><input type="radio" name="kind" value="site"><span>בקשה או בעיה באתר</span></label><label><input type="radio" name="kind" value="mistake"><span>טעות בכתבה</span></label><label><input type="radio" name="kind" value="other"><span>משהו אחר</span></label></fieldset>
+      <p class="about" id="boxAbout" hidden><span></span><button class="more" type="button">לא על הכתבה הזו</button></p>
+      <label class="t" for="boxText">הפנייה שלכם</label><textarea id="boxText" maxlength="2000"></textarea>
+      <div class="hp" aria-hidden="true"><label>לא למלא<input id="boxTrap" name="website" tabindex="-1" autocomplete="off"></label></div>
+      <div class="row"><button class="btn on" id="boxSend" type="submit">לשלוח למערכת</button><span id="boxSaid" role="status"></span></div>
+      <small>בלי שם ובלי מייל, ולכן אי אפשר לענות לכם ישירות. אם נענה, זה יהיה כאן, בגיליון, ואולי נצטט משפט מהפנייה. אל תכתבו פרטים אישיים.</small></form></div>
+  </div></section>
 </main>
 
 <style>
@@ -301,7 +323,7 @@ footer{border-top:1px solid var(--rule);color:var(--soft);font-size:.95rem;line-
   <div class="lanes" id="lanes"></div><button class="btn" id="moreLanes" type="button" hidden></button>
   <div class="find"><button class="btn" id="findBtn" type="button" aria-expanded="false">חיפוש בכל הכתבות</button><div id="findBox" hidden><input id="find" type="search" aria-label="חיפוש בכל הכתבות" placeholder="למשל: שופט, router, קוד פתוח"><div class="chips" id="chips"></div><div class="list" id="found"></div></div></div>
 </section>
-<footer><div class="in"><aside class="ad" id="ad" aria-label="מודעה"><small>מודעה</small><h2>קידום עצמי חסר בושה</h2><p>המגזין הזה הוא פרויקט של רועי כרמלי, סטודנט למדעי המחשב ומדעי המוח <span style="white-space:nowrap">בבר-אילן</span>. הוא בונה כלי AI ואתרים. אם נהניתם, תגידו לו. אם אתם מגייסים, תגידו לו מהר.</p><nav aria-label="קישורים של רועי כרמלי"><a href="https://roy-carmelli-portfolio.vercel.app/" target="_blank" rel="noopener">תיק עבודות</a><a href="https://www.linkedin.com/in/roy-carmelli" target="_blank" rel="noopener">LinkedIn</a><a href="https://github.com/Royc4515" target="_blank" rel="noopener">GitHub</a></nav></aside><p id="leftover" hidden></p>המגזין נכתב ונערך אוטומטית, בעזרת AI, בכל יום חמישי. נוי רון הוא דמות בדויה. כל כתבה נבחרה מתוך עשרות מועמדים ונכתבה לפי המקור הראשוני, לא לפי סיכום שלו.<span id="mineNote" hidden> מה שסימנתם ומה שכתבתם נשמר רק אצלכם.</span></div></footer>
+<footer><div class="in"><aside class="ad" id="ad" aria-label="מודעה"><small>מודעה</small><h2>קידום עצמי חסר בושה</h2><p>המגזין הזה הוא פרויקט של רועי כרמלי, סטודנט למדעי המחשב ומדעי המוח <span style="white-space:nowrap">בבר-אילן</span>. הוא בונה כלי AI ואתרים. אם נהניתם, תגידו לו. אם אתם מגייסים, תגידו לו מהר.</p><nav aria-label="קישורים של רועי כרמלי"><a href="https://roy-carmelli-portfolio.vercel.app/" target="_blank" rel="noopener">תיק עבודות</a><a href="https://www.linkedin.com/in/roy-carmelli" target="_blank" rel="noopener">LinkedIn</a><a href="https://github.com/Royc4515" target="_blank" rel="noopener">GitHub</a></nav></aside><p id="leftover" hidden></p>המגזין נכתב ונערך אוטומטית, בעזרת AI, בכל יום חמישי. נוי רון הוא דמות בדויה. כל כתבה נבחרה מתוך עשרות מועמדים ונכתבה לפי המקור הראשוני, לא לפי סיכום שלו.<span id="mineNote" hidden> מה שסימנתם והתשובה לנוי נשמרים רק אצלכם.</span><details class="priv" id="priv" hidden><summary>מה האתר שומר עליכם</summary><p>האתר סופר כניסות, גיליונות שנפתחו, כתבות שנקראו עד הסוף ולחיצות על קישורים. עם כל אחד מהם נשמרים המדינה, סוג המכשיר, הדפדפן והאתר שממנו הגעתם. אין עוגיות, ולא נשמרים שם, מייל או כתובת IP. הדפדפן זוכר שכבר ביקרתם, ושולח רק את זה. דפדפן שמבקש לא לעקוב אחריו לא נספר.</p><p>פנייה למערכת נשמרת בלי שום פרט עליכם, חוץ ממה שכתבתם בה. הספירה והפניות נשמרות במערכת של המו״ל ונמחקות אחרי כ-13 חודשים. מה שסימנתם, התשובה לנוי ומצב הקריאה נשמרים רק בדפדפן שלכם.</p></details></div></footer>
 <dialog class="zoom" id="zoom" aria-label="התמונה בגדול"><button class="btn" type="button" id="zoomX">לסגור</button><img alt=""></dialog>
 
 <script>
@@ -532,6 +554,46 @@ const Noy = (() => {
   return { add, clear() { faces.length = 0; }, redraw() { faces.forEach(draw); } };
 })();
 
+/* ---- counting and letters: the website only, never inside Claude ---- */
+const HOME = !(window.claude && typeof window.claude.use === "function"), HUB = "https://ops-hub-royc.vercel.app";
+// what is counted is what happened, never who: the hub's t.js sends it, and it is also what stays silent for a reader who asked not to be tracked
+const once = new Set(), ping = (name, d, key) => { if (!HOME || (key && once.has(key))) return; if (key) once.add(key); try { if (window.ops && window.ops.track) window.ops.track(name, d); else { window.ops = window.ops || { q: [] }; window.ops.q.push([name, d]); } } catch (e) {} };
+if (HOME) try { const day = new Date().toDateString(), was = localStorage.getItem("aun-seen"); if (was && was !== day) ping("came_back"); localStorage.setItem("aun-seen", day); } catch (e) {}
+// "read to the end" means the end was on screen, and not sooner than anyone could have read it
+const began = new Map(), READ_MS = 15000, finished = (art, end) => { const b = end.getBoundingClientRect(); if (art.isConnected && b.top < innerHeight && b.bottom > 0) ping("story_read", { story: art.dataset.what }, "r" + art.dataset.what); };
+const reading = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return; const t = e.target, art = t.closest("article"); if (!began.has(art)) began.set(art, Date.now());
+  if (!t.classList.contains("band")) { clearTimeout(art.wait); art.wait = setTimeout(finished, Math.max(0, READ_MS - (Date.now() - began.get(art))), art, t); }
+}), { threshold: .2 });
+let about = "";
+function aboutStory(t) { about = t; $("boxAbout").hidden = !t; $("boxAbout").firstChild.textContent = t ? "על " + t : ""; }
+// what the editors answered this week; a correction is marked as one
+function printed(issue) {
+  const all = list(issue.letters).filter(l => l && str(l.text));
+  $("printed").replaceChildren(...all.map(l => {
+    const fix = l.kind === "fix", d = el("div", "one"); if (fix) d.append(el("b", "tagged", "תיקון")); d.append(el("p", fix ? "say" : "ask1", tidy(l.text)));
+    if (str(l.answer)) { const p = el("p", "say"); p.append(el("b", "", "המערכת: "), tidy(l.answer)); d.append(p); } return d;
+  }));
+  $("mailbox").hidden = !all.length && $("box").hidden;
+}
+function openBox() {
+  const f = $("box"), T = $("boxText"), said = $("boxSaid"), KEY = "aun-letter"; f.hidden = $("boxLead").hidden = false; $("mailbox").hidden = false; document.body.classList.add("has-box");
+  try { T.value = localStorage.getItem(KEY) || ""; } catch (e) {}
+  T.addEventListener("input", () => { try { localStorage.setItem(KEY, T.value); } catch (e) {} said.textContent = ""; });
+  $("boxAbout").querySelector("button").addEventListener("click", () => aboutStory(""));
+  f.addEventListener("submit", async e => {
+    e.preventDefault(); const text = T.value.trim(), b = $("boxSend"); if (text.length < 3) { said.textContent = "הפנייה עוד ריקה."; T.focus(); return; }
+    if (b.disabled) return; b.disabled = true; said.textContent = "שולח"; let why = "net";
+    try { const q = await fetch(HUB + "/api/letter", { method: "POST", credentials: "omit", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ s: "all-u-need", kind: f.elements.kind.value, about: about || (current ? "גיליון " + noOf(current) : ""), text, website: $("boxTrap").value }) }), a = await q.json(); why = a.ok ? "" : str(a.reason) || "down"; } catch (x) {}
+    b.disabled = false;
+    // don't touch / the text is cleared only after the hub says it has it: a letter that vanished without arriving is never written again
+    if (!why) { T.value = ""; aboutStory(""); try { localStorage.removeItem(KEY); } catch (x) {} said.textContent = "הפנייה הגיעה למערכת. תודה."; return; }
+    ping("letter_failed", { reason: why });
+    said.textContent = why === "limit" ? "הגעתם למספר הפניות להיום. הטקסט נשמר כאן, אפשר לשלוח אותו מחר." : why === "long" ? "הפנייה ארוכה מדי. אפשר עד 2,000 תווים." : "הפנייה לא נשלחה. הטקסט עדיין כאן, נסו שוב בעוד רגע.";
+  });
+  if (location.hash === "#letters") setTimeout(() => jump("mailbox", true), 300);
+}
+
 /* ---- the three modes ---- */
 const LOOKS = { paper: "עיתון", light: "בהיר", dark: "כהה" }, ICON = "http://www.w3.org/2000/svg";
 const lookBtn = el("button", "lookb"); lookBtn.type = "button";
@@ -542,7 +604,7 @@ function paintLook() {
   lookBtn.setAttribute("aria-label", "מצב תצוגה: " + LOOKS[mode()] + ". לחיצה עוברת ל" + LOOKS[nextLook()]); lookBtn.title = LOOKS[mode()];
 }
 function setLook(l) {
-  if (!LOOKS[l] || l === mode()) return; try { localStorage.setItem("aun-look", l); } catch (e) {}
+  if (!LOOKS[l] || l === mode()) return; ping("look", { look: LOOKS[l] }); try { localStorage.setItem("aun-look", l); } catch (e) {}
   // each mode has its own type and columns, so the paragraph being read is held in place; without this the reader loses their spot
   const mark = scrollY > 160 ? [...document.querySelectorAll("main h2,main h3,main p,main li,.arch h2,.arch h3,.lane,.ad")].find(n => n.getClientRects().length && n.getBoundingClientRect().top > 52) : null, y = mark && mark.getBoundingClientRect().top;
   // don't touch / the browser also corrects the scroll by itself after a layout change, and the two corrections together jump a whole screen
@@ -611,7 +673,7 @@ function chartOf(c) {
 const grow = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.remove("wait"); grow.unobserve(e.target); } }), { threshold: .3 });
 
 function story(issue, it, k) {
-  const a = area(it.area), v = visItem(issue, k), url = safeUrl(it.url), art = el("article", "story " + a), marks = marksOf(it, v); art.id = "item-" + (k + 1);
+  const a = area(it.area), v = visItem(issue, k), url = safeUrl(it.url), art = el("article", "story " + a), marks = marksOf(it, v); art.id = "item-" + (k + 1); art.dataset.what = (noOf(issue) + "." + (k + 1) + " " + str(it.title)).slice(0, 78);
   const band = el("div", "band"), bin = el("div", "in"), head = el("div"); band.append(bin); bin.append(head);
   const kick = el("p", "k"); kick.append(el("span", "at", k + 1), "\u200F" + AREA[a] + (str(it.type) ? " · " + it.type : "")); head.append(kick, el("h3", "", title(it.title)));
   const deck = el("p", "deck"); if (str(it.deck)) head.append(rich(deck, it.deck, marks.filter(m => m.url)));
@@ -635,7 +697,8 @@ function story(issue, it, k) {
   const rb = el("button", "btn read-b", ""); rb.type = "button"; rb.dataset.k = k; rb.addEventListener("click", () => { const r = Object.assign({}, (progress[issue.id] || {}).read); r[k] = isRead(issue, k) ? 0 : 1; save(issue.id, { read: r }).catch(() => {}); }); foot.append(rb);
   if (+it.minutes) foot.append(el("span", "", it.minutes + " דק׳ קריאה במקור"));
   list(it.links).filter(l => l && str(l.label) && safeUrl(l.url)).forEach(l => foot.append(out("more", l.label, l.url)));
-  body.append(foot);
+  const tell = el("button", "more tell", "לכתוב למערכת"); tell.type = "button"; tell.addEventListener("click", () => { aboutStory("גיליון " + noOf(issue) + ", כתבה " + (k + 1) + ": " + str(it.title)); jump("mailbox", true); $("boxText").focus({ preventScroll: true }); }); foot.append(tell);
+  body.append(foot); if (HOME) { reading.observe(band); reading.observe(foot); }
   const kin = str(v.thread) ? everything().filter(x => x.v.thread === v.thread) : [], prev = kin.filter(x => x.n < noOf(issue)).pop();
   if (prev) { const p = el("p", "thread"), l = el("a", "", title(prev.it.title)); l.href = "#" + prev.i.id + "-" + (prev.k + 1); p.append("עוד בנושא ", el("b", "", v.thread), ", מגיליון " + prev.n + ": ", l); body.append(p); }
   art.append(band, body); return art;
@@ -645,7 +708,7 @@ function story(issue, it, k) {
 function caption(s) { const n = $("count"), c = visOf(current).cover, whole = c && str(c.whole), k = litOf(s); if (n) { const w = mode() === "paper" ? "צבוע" : "צהוב"; n.textContent = whole ? "1,000 נקודות הן " + whole + ". " + k + " מהן " + w + "ות." : k === N ? "כל 1,000 הנקודות " + w + "ות." : k ? "מתוך 1,000 נקודות, " + k + " " + w + "ות." : "מתוך 1,000 נקודות, אף אחת לא " + w + "ה."; } }
 
 function render(issue) {
-  current = issue; Noy.clear();
+  current = issue; Noy.clear(); reading.disconnect(); began.clear();
   const items = itemsOf(issue), lead = items[0] || {}, vis = visOf(issue), steps = coverSteps(issue), a = area(lead.area);
   $("cover").className = "cover " + a;
   const words = [issue.editor_note, issue.lead_why, issue.question, issue.week_action && issue.week_action.text].concat(list(issue.headlines).flatMap(h => h ? [h.title, h.text] : []), items.flatMap(i => [i.title, i.deck, i.fine_print, i.limits, i.what, i.why, i.action_how, i.hed].concat(list(i.body)))).filter(str).join(" ").split(/\s+/).length;
@@ -681,6 +744,7 @@ function render(issue) {
   const wa = issue.week_action && str(issue.week_action.text) ? issue.week_action : null; $("turn").hidden = !wa && !str(issue.question); $("jobBox").hidden = !wa; $("askBox").hidden = !str(issue.question);
   if (wa) { $("job").textContent = tidy(wa.text); const n = Math.min(Math.max(parseInt(wa.item, 10) || 1, 1), items.length || 1); $("jobFrom").onclick = e => { e.preventDefault(); jump("item-" + n); }; }
   $("q").textContent = tidy(str(issue.question)); const p = progress[issue.id] || {}; $("answer").value = draft(issue.id) ?? str(p.answer); $("sent").textContent = p.answer ? "שמור אצלכם" : "";
+  printed(issue); if (!issue.demo) ping("issue_open", { issue: "גיליון " + noOf(issue) }, "o" + issue.id);
   $("leftover").hidden = !str(issue.note); $("leftover").textContent = tidy(str(issue.note));
   // rail
   const R = $("railIn"), link = (t, id, cls) => { const l = el("a", cls, t); l.href = "#"; l.dataset.to = id; l.addEventListener("click", e => { e.preventDefault(); jump(id); }); return l; };
@@ -761,7 +825,10 @@ addEventListener("hashchange", () => { const r = show(); if (!r) return; if (r.i
 const snap = (s) => s.docs.map(d => { const o = Object.assign({}, d.data()); o.id = d.id; if (!o.date) o.date = d.id; return o; }).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
 let have = { issues: false, visuals: false, fonts: false };
 function maybe(force) { if (!have.issues || (!force && !(have.visuals && have.fonts)) || (loaded && force)) return; const first = !loaded; loaded = true; const r = show(); if (first && r && r.item) jump("item-" + r.item, true); }
-{ const i = new URLSearchParams(location.search).get("i"); if (i && /^\d{4}-\d{2}-\d{2}(-\d+)?$/.test(i) && !location.hash) history.replaceState(null, "", location.pathname + "#" + i); } // mail apps mishandle links with a #, so the mail says ?i= and the page turns it into its own form
+{ // mail apps mishandle links with a #, so the mail says ?i= and the page turns it into its own form. src= stays until the counter has read it, then goes, so that nobody passes it on
+  const q = new URLSearchParams(location.search), i = q.get("i"), src = /^[a-z]{1,20}$/.test(q.get("src") || "") ? "?src=" + q.get("src") : "", h = i && /^\d{4}-\d{2}-\d{2}(-\d+)?$/.test(i) ? i : q.get("go") === "letters" ? "letters" : "";
+  if (h && !location.hash) history.replaceState(null, "", location.pathname + src + "#" + h);
+  if (src) addEventListener("load", () => setTimeout(() => history.replaceState(null, "", location.pathname + location.hash), 4000)); }
 // The first drawing waits briefly for the charts and the number font, so the cover does not play twice.
 Promise.all([document.fonts.load('700 40px "IBM Plex Sans Hebrew"', "0"), document.fonts.load("700 40px Handjet", "0")]).catch(() => {}).then(() => { have.fonts = true; maybe(); });
 setTimeout(() => maybe(true), 2500);
@@ -774,7 +841,7 @@ async function fromFiles() {
   const ids = (await j("index.json")).filter(i => /^\d{4}-\d{2}-\d{2}$/.test(i)); getPic = id => j("pics/" + id + ".json");
   // one unreadable issue must not take the others down with it
   // the sign-up stays hidden until a mailing service is connected: a form that leads nowhere is worse than none
-  j("site.json").then(c => { const u = str(c && c.join); if (!/^[\w-]{1,60}$/.test(u)) return; $("joinForm").action = "https://buttondown.com/api/emails/embed-subscribe/" + u; $("join").hidden = $("mail").hidden = false; }, () => {});
+  $("priv").hidden = false; j("site.json").then(c => { if (c && c.letters === true) openBox(); const u = str(c && c.join); if (!/^[\w-]{1,60}$/.test(u)) return; $("joinForm").addEventListener("submit", () => ping("join")); $("joinForm").action = "https://buttondown.com/api/emails/embed-subscribe/" + u; $("join").hidden = $("mail").hidden = false; }, () => {});
   const got = (await Promise.allSettled(ids.map(id => j("issues/" + id + ".json").then(o => Object.assign({}, o, { id, date: o.date || id }))))).filter(x => x.status === "fulfilled").map(x => x.value);
   if (!got.length) throw new Error("no issues"); issues = got.sort((p, q) => p.date < q.date ? -1 : 1); have.issues = have.visuals = true; maybe();
 }
@@ -793,5 +860,6 @@ else window.claude.use("db").then(d => {
 }).catch(() => fail("הגיליונות לא נטענו", "רעננו את הדף, בדרך כלל זה מספיק."));
 }
 </script>
+<script defer src="https://ops-hub-royc.vercel.app/t.js" data-site="all-u-need" data-hash="1"></script>
 </body>
 </html>

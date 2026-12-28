@@ -10,7 +10,8 @@ import html, json, re, sys
 
 PAGE = "https://all-u-need.pages.dev/"
 # don't touch / every link to the magazine carries ?i= and never a "#": Gmail on a phone stopped on its own "you are being redirected" page for the "#" form (seen 2026-12-28)
-def to(day, story=0): return f"{PAGE}?i={day}" + (f"-{story}" if story else "")
+# src=mail lets the site's counter tell readers who came from the mail; the page then removes it from the address
+def to(day, story=0): return f"{PAGE}?i={day}" + (f"-{story}" if story else "") + "&src=mail"
 SANS = "'IBM Plex Sans Hebrew','Segoe UI',Arial,sans-serif"
 SERIF = "'Frank Ruhl Libre','David Libre',David,Georgia,serif"
 FAT = "'Arial Black','Segoe UI',Arial,sans-serif"
@@ -169,7 +170,7 @@ def build(d, number, full=False, mailing=False):
     if t:
         go = button(to(d["date"]), "למשימה ולשאלה בדף")
         B.append(cell(LIT, div(f"font-size:32px;line-height:1.1;font-weight:900;color:{INK};", "עכשיו תורכם", SERIF) + t + go, "30px 22px 32px 22px"))
-    end = (tidy(d["note"]) + "<br>" if s(d.get("note")) else "") + "הגרפים המונפשים, הנושאים שחוזרים והארכיון נמצאים " + link(to(d["date"]), "באתר") + ". המגזין נכתב ונערך אוטומטית, בעזרת AI, בכל יום חמישי. נוי רון הוא דמות בדויה. כל כתבה נכתבה לפי המקור הראשוני."
+    end = (tidy(d["note"]) + "<br>" if s(d.get("note")) else "") + "הגרפים המונפשים, הנושאים שחוזרים והארכיון נמצאים " + link(to(d["date"]), "באתר") + ". שאלה, בקשה או רעיון לנושא? " + link(PAGE + "?go=letters&src=mail", "כתבו למערכת") + ". המגזין נכתב ונערך אוטומטית, בעזרת AI, בכל יום חמישי. נוי רון הוא דמות בדויה. כל כתבה נכתבה לפי המקור הראשוני."
     # the ad stays the last thing and is marked as one, so that nobody takes it for journalism
     end += '<br><br>מודעה: המגזין הזה הוא פרויקט של רועי כרמלי. ' + link("https://roy-carmelli-portfolio.vercel.app/", "תיק עבודות") + " &nbsp; " + link("https://www.linkedin.com/in/roy-carmelli", "LinkedIn")
     if mailing: end += '<br><br>קיבלתם את המייל כי נרשמתם ל-ALL U NEED. ' + '<a href="{{ unsubscribe_url }}" style="color:#10131F;font-weight:700;">להסרה מהרשימה</a>'
