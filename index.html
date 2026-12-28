@@ -10,14 +10,14 @@
 <style>
 /* Idea: everything is made of neurons. A thousand dots draw the cover's finding, dots draw the charts, dots draw the editor,
    and a dot font sets the name and the numbers. White page, one saturated field per section, and one yellow that only means "lit". */
-@font-face{font-family:Handjet;font-weight:100 900;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@fontsource-variable/handjet@5.3.1/files/handjet-latin-full-normal.woff2) format("woff2");unicode-range:U+0-FF,U+2000-206F}
-@font-face{font-family:Handjet;font-weight:100 900;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@fontsource-variable/handjet@5.3.1/files/handjet-hebrew-full-normal.woff2) format("woff2");unicode-range:U+590-5FF}
-@font-face{font-family:"Frank Ruhl Libre";font-weight:300 900;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@fontsource-variable/frank-ruhl-libre@5.3.0/files/frank-ruhl-libre-latin-wght-normal.woff2) format("woff2");unicode-range:U+0-FF,U+2000-206F}
-@font-face{font-family:"Frank Ruhl Libre";font-weight:300 900;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@fontsource-variable/frank-ruhl-libre@5.3.0/files/frank-ruhl-libre-hebrew-wght-normal.woff2) format("woff2");unicode-range:U+590-5FF}
-@font-face{font-family:"IBM Plex Sans Hebrew";font-weight:400;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans-hebrew@5.3.0/files/ibm-plex-sans-hebrew-latin-400-normal.woff2) format("woff2");unicode-range:U+0-FF,U+2000-206F}
-@font-face{font-family:"IBM Plex Sans Hebrew";font-weight:400;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans-hebrew@5.3.0/files/ibm-plex-sans-hebrew-hebrew-400-normal.woff2) format("woff2");unicode-range:U+590-5FF}
-@font-face{font-family:"IBM Plex Sans Hebrew";font-weight:700;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans-hebrew@5.3.0/files/ibm-plex-sans-hebrew-latin-700-normal.woff2) format("woff2");unicode-range:U+0-FF,U+2000-206F}
-@font-face{font-family:"IBM Plex Sans Hebrew";font-weight:700;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans-hebrew@5.3.0/files/ibm-plex-sans-hebrew-hebrew-700-normal.woff2) format("woff2");unicode-range:U+590-5FF}
+@font-face{font-family:Handjet;font-weight:100 900;font-display:swap;src:url(/fonts/handjet-latin-full-normal.woff2) format("woff2");unicode-range:U+0-FF,U+2000-206F}
+@font-face{font-family:Handjet;font-weight:100 900;font-display:swap;src:url(/fonts/handjet-hebrew-full-normal.woff2) format("woff2");unicode-range:U+590-5FF}
+@font-face{font-family:"Frank Ruhl Libre";font-weight:300 900;font-display:swap;src:url(/fonts/frank-ruhl-libre-latin-wght-normal.woff2) format("woff2");unicode-range:U+0-FF,U+2000-206F}
+@font-face{font-family:"Frank Ruhl Libre";font-weight:300 900;font-display:swap;src:url(/fonts/frank-ruhl-libre-hebrew-wght-normal.woff2) format("woff2");unicode-range:U+590-5FF}
+@font-face{font-family:"IBM Plex Sans Hebrew";font-weight:400;font-display:swap;src:url(/fonts/ibm-plex-sans-hebrew-latin-400-normal.woff2) format("woff2");unicode-range:U+0-FF,U+2000-206F}
+@font-face{font-family:"IBM Plex Sans Hebrew";font-weight:400;font-display:swap;src:url(/fonts/ibm-plex-sans-hebrew-hebrew-400-normal.woff2) format("woff2");unicode-range:U+590-5FF}
+@font-face{font-family:"IBM Plex Sans Hebrew";font-weight:700;font-display:swap;src:url(/fonts/ibm-plex-sans-hebrew-latin-700-normal.woff2) format("woff2");unicode-range:U+0-FF,U+2000-206F}
+@font-face{font-family:"IBM Plex Sans Hebrew";font-weight:700;font-display:swap;src:url(/fonts/ibm-plex-sans-hebrew-hebrew-700-normal.woff2) format("woff2");unicode-range:U+590-5FF}
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0E1120);--ink:light-dark(#10131F,#ECEEF7);--soft:light-dark(#565C70,#A3AAC2);--rule:light-dark(#D9DCE5,#2B3150);--lit:#FFE14D;--on-lit:#10131F;
 --desk:light-dark(#FFE14D,#191E36);--desk-ink:light-dark(#10131F,#F4F0DC);--build:#2140DC;--learn:#0A7566;--neuro:#B01274;--world:#A33B0B;--build-t:light-dark(#2140DC,#97A8FF);--learn-t:light-dark(#0A7566,#5CD6C2);--neuro-t:light-dark(#B01274,#FF8CCF);--world-t:light-dark(#A33B0B,#FFAB7A);
 --head:"Frank Ruhl Libre","David Libre",David,"Times New Roman",serif;--dot:Handjet,"Arial Narrow",Arial,sans-serif}
@@ -769,7 +769,8 @@ Field.set([]);
 
 // one file, two homes. As a plain website it reads the issues from files beside it; inside Claude it reads them from the page's database.
 async function fromFiles() {
-  const j = async p => { const r = await fetch("data/" + p, { cache: "no-cache" }); if (!r.ok) throw new Error(p); return r.json(); };
+  // don't touch / the three tries: on the first day of the site one file failed once, and the page quietly opened on last week's issue
+  const j = async (p, tries = 3) => { try { const r = await fetch("data/" + p, { cache: "no-cache" }); if (!r.ok) throw new Error(p); return await r.json(); } catch (e) { if (tries < 2) throw e; await new Promise(go => setTimeout(go, tries > 2 ? 400 : 1500)); return j(p, tries - 1); } };
   const ids = (await j("index.json")).filter(i => /^\d{4}-\d{2}-\d{2}$/.test(i)); getPic = id => j("pics/" + id + ".json");
   // one unreadable issue must not take the others down with it
   // the sign-up stays hidden until a mailing service is connected: a form that leads nowhere is worse than none
