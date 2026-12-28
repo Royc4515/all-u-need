@@ -176,7 +176,8 @@ def build(d, number, full=False, mailing=False):
     if mailing: end += '<br><br>קיבלתם את המייל כי נרשמתם ל-ALL U NEED. ' + '<a href="{{ unsubscribe_url }}" style="color:#10131F;font-weight:700;">להסרה מהרשימה</a>'
     B.append(cell(WHITE, div(f"font-size:13px;line-height:1.7;color:{SOFT};", end), "20px 22px 26px 22px"))
     pre = f'<div style="display:none;max-height:0;overflow:hidden;font-size:1px;line-height:1px;color:#FFFFFF;">{tidy(s(d.get("lead_why")))}</div>'
-    out = (f'<div dir="rtl" lang="he" style="margin:0;padding:0;background-color:#FFFFFF;">{pre}<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#FFFFFF" style="background-color:#FFFFFF;"><tr><td align="center" style="padding:0;">'
+    # don't touch / max-width:none: the mailing service's free template limits every div to 600px, and on a wide screen the mail then sticks to one side
+    out = (f'<div dir="rtl" lang="he" style="margin:0;padding:0;max-width:none;background-color:#FFFFFF;">{pre}<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#FFFFFF" style="background-color:#FFFFFF;"><tr><td align="center" style="padding:0;">'
            f'<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" dir="rtl" style="width:100%;max-width:600px;">{"".join(B)}</table></td></tr></table></div>')
     text = f"ALL U NEED - {'גיליון ' + str(number) + ', ' if number else ''}{date}\n{s(d.get('lead'))}\nבגיליון {len(items)} כתבות" + (f" ו-{len(heads)} כותרות" if heads else "") + f", {mins} דקות קריאה.\nלקריאה באתר: {to(d['date'])}"
     return out, s(d.get("lead")) + " | ALL U NEED" + (f", גיליון {number}" if number else ""), text

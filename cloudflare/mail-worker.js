@@ -13,7 +13,8 @@ async function call(env, method, path, data) {
 async function draft(env, day, slug, mark) {
   const m = await json(`mail/${day}.json`);
   if (typeof m.subject !== "string" || !m.subject || typeof m.body !== "string" || !m.body.includes("{{ unsubscribe_url }}")) throw new Error("the mail has no subject or no unsubscribe link"); // the law and the readers both need that link
-  return (await call(env, "POST", "", { subject: mark + m.subject, body: "<!-- buttondown-editor-mode: fancy -->" + m.body, template: "naked", slug, status: "draft", archival_mode: "disabled", commenting_mode: "disabled" })).id;
+  // don't touch / "classic" and not "naked": the free plan refuses "naked" (tried on 2026-12-28), and "modern" puts the mail in a padded box under a second headline
+  return (await call(env, "POST", "", { subject: mark + m.subject, body: `<!-- buttondown-editor-mode: ${env.MODE || "fancy"} -->` + m.body, template: env.TEMPLATE || "classic", slug, status: "draft", archival_mode: "disabled", commenting_mode: "disabled" })).id;
 }
 export async function run(env, now) {
   if (!env.BUTTONDOWN_API_KEY) return "no key yet";
