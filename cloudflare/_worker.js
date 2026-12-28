@@ -4,7 +4,8 @@ const SOURCE = "https://raw.githubusercontent.com/Royc4515/all-u-need/main";
 const TYPES = { html: "text/html; charset=utf-8", json: "application/json; charset=utf-8", png: "image/png", txt: "text/plain; charset=utf-8", woff2: "font/woff2" };
 // don't touch / only these paths exist: without the list, this address would hand out any file in the repository
 const OPEN = /^\/(index\.html|og\.png|robots\.txt|data\/(index|site)\.json|data\/(issues|pics)\/[\w-]{1,60}\.json|fonts\/[\w-]{1,60}\.woff2)$/;
-const RULES = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; form-action https://buttondown.com; base-uri 'none'; frame-ancestors 'none'";
+// ops-hub is the publisher's own counter and letters box; nothing else outside this address is loaded or called
+const RULES = "default-src 'none'; script-src 'unsafe-inline' https://ops-hub-royc.vercel.app; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://ops-hub-royc.vercel.app; form-action https://buttondown.com; base-uri 'none'; frame-ancestors 'none'";
 const wrap = (body, path, age) => { const type = TYPES[path.split(".").pop()], h = { "content-type": type, "cache-control": `public, max-age=${age}`, "x-content-type-options": "nosniff", "referrer-policy": "strict-origin-when-cross-origin" }; if (path.endsWith(".html")) h["content-security-policy"] = RULES; return new Response(body, { headers: h }); };
 // a half-written file on GitHub must not replace a good one
 const sound = (path, buf) => { if (path.endsWith(".json")) { try { JSON.parse(new TextDecoder().decode(buf)); return true; } catch { return false; } } return buf.byteLength > 200 || path.endsWith(".txt"); };
