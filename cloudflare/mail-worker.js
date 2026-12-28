@@ -41,19 +41,28 @@ export async function run(env, now) {
   return `issue ${day}: the publisher has it, the list gets it at ${s.at}`;
 }
 const words = h => h.replace(/<[^>]+>/g, "").replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&(nbsp|#8288|#8207);/g, m => m === "&nbsp;" ? " " : "").replace(/&#8209;/g, "-").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+// don't touch / the two invisible marks: Buttondown's archive page runs left to right, and without them the full stop of a Hebrew sentence jumps to its beginning
+const rtl = t => t && "\u2067" + t + "\u2069", LOOK = 2; // raise LOOK to write the titles and descriptions of all entries again
+const label = (m, lead) => { const t = /^(.*?) \| ALL U NEED(?:, גיליון (\d+))?$/.exec(m.subject); return { subject: rtl(t ? (t[2] ? `גיליון ${t[2]}: ` : "") + t[1] : m.subject), description: rtl(lead ? words(lead[1]) : "") }; };
 // Buttondown's own archive: one entry an issue, added after the list has had it. It is a separate entry and not the mail itself, because the mail carries each reader's unsubscribe link
 export async function shelve(env, now) {
   if (!env.BUTTONDOWN_API_KEY || resting(now)) return; const most = +(await env.STATE.get("archive") || 0); if (!most) return;
   const have = JSON.parse(await env.STATE.get("shelf") || "[]"), today = Date.parse(israel(now).day); let put = 0;
   for (const day of (await json("index.json")).filter(d => /^\d{4}-\d\d-\d\d$/.test(d)).sort()) {
-    if (put >= most || have.includes(day) || Date.parse(day) > today) continue;
-    if (today - Date.parse(day) <= 2 * 864e5) { const s = JSON.parse(await env.STATE.get("issue:" + day) || "{}"); if (!s.done || Date.parse(s.at) > +now) continue; }
+    if (put >= most || Date.parse(day) > today) continue;
+    const was = have.includes(day) && JSON.parse(await env.STATE.get("made:" + day) || "{}"); if (was && (!was.id || was.look === LOOK)) continue;
+    if (!was && today - Date.parse(day) <= 2 * 864e5) { const s = JSON.parse(await env.STATE.get("issue:" + day) || "{}"); if (!s.done || Date.parse(s.at) > +now) continue; }
     const m = await json(`mail/${day}.json`), lead = /<div style="display:none[^>]*>(.*?)<\/div>/s.exec(m.body);
+    const note = made => env.STATE.put("made:" + day, JSON.stringify({ id: made.id, look: LOOK }));
+    if (was) { await call(env, "PATCH", "/" + was.id, label(m, lead)); await note(was); put++; continue; }
     const body = m.body.replace(/<style>.*?<\/style>/s, "").replace(lead ? lead[0] : "", "").replace(/<br><br>[^<]*<a href="\{\{ unsubscribe_url \}\}".*?<\/a>/s, "").replaceAll("src=mail", "src=archive");
     if (body.includes("{{")) throw new Error(`${day}: a personal link was left in the archive copy`);
-    // don't touch / "archive_only" is what promises that an old issue is never mailed. The date is only for the order in the archive
-    try { await call(env, "POST", "", { subject: m.subject, body: "<!-- buttondown-editor-mode: fancy -->" + body, description: lead ? words(lead[1]) : "", slug: day, status: "imported", archival_mode: "archive_only", commenting_mode: "disabled", publish_date: day + "T17:00:00Z", canonical_url: "https://all-u-need.pages.dev/?i=" + day }); }
-    catch (e) { if (!/slug_invalid/.test(e.message)) throw e; } // it is there already, from a run that broke before it could write that down
+    // don't touch / "archive_only" is what promises that an old issue is never mailed. Its date is set in a second step, because a date in the past is refused when an entry is created
+    try {
+      const made = await call(env, "POST", "", { ...label(m, lead), body: "<!-- buttondown-editor-mode: fancy -->" + body, slug: day, status: "imported", archival_mode: "archive_only", commenting_mode: "disabled", canonical_url: "https://all-u-need.pages.dev/?i=" + day });
+      await note(made);
+      await call(env, "PATCH", "/" + made.id, { publish_date: day + "T17:00:00Z" });
+    } catch (e) { if (!/slug_invalid/.test(e.message)) throw e; } // it is there already, from a run that broke before it could write that down
     have.push(day); put++; await env.STATE.put("shelf", JSON.stringify(have));
   }
 }
