@@ -31,6 +31,8 @@ def tidy(t):
     # prefix with its English word, and the RLM keeps two English words around a comma in reading order inside a Hebrew line.
     t = re.sub(r"([A-Za-z0-9]) (?=[A-Za-z0-9])", "\\1\u00a0", t)
     t = re.sub(r"(\d%?) (?=[\u05d0-\u05ea])", "\\1\u00a0", t)
+    # don't touch / a long English quote glued into one word was wider than a phone, and cut the side of the whole mail
+    t = re.sub(r"[^ \n]{27,}", lambda m: m[0].replace("\u00a0", " "), t)
     t = re.sub(r"([\u05d0-\u05ea])-(?=[A-Za-z0-9])", "\\1-\u2060", t)
     t = re.sub(r"([A-Za-z]),(?= [A-Za-z0-9]|\u00a0)", "\\1,\u200f", t)
     t = re.sub(r"([A-Za-z]\)?)([:;])(?=[ \u00a0]\d)", "\\1\\2\u200f", t)
@@ -41,7 +43,10 @@ def title(t):
     a, _, b = s(t).rpartition(" ")
     return tidy(a) + "&nbsp;" + tidy(b) if a and len(b) < 6 else tidy(s(t))
 
-def rich(text, anchors):
+# don't touch / the mailing service paints every link in one colour, which hid the text of the dark buttons. A colour on a span inside the link survives it
+def own(ink, text): return f'<span style="color:{ink};">{text}</span>'
+
+def rich(text, anchors, ink):
     """Links every anchor phrase at its first appearance; an anchor is used up once linked."""
     out, rest = "", s(text)
     while True:
@@ -49,7 +54,7 @@ def rich(text, anchors):
         if best is None: return out + tidy(rest)
         at, i = best; a = anchors.pop(i); pre = tidy(rest[:at])
         if re.search(r"[\u05d0-\u05ea]-$", rest[:at]) and re.match(r"[A-Za-z0-9]", a["text"]): pre += "&#8288;"
-        out += pre + f'<a href="{html.escape(a["url"])}" style="color:inherit;text-decoration:underline;">{tidy(a["text"])}</a>'
+        out += pre + f'<a href="{html.escape(a["url"])}" style="color:{ink};text-decoration:underline;">{own(ink, tidy(a["text"]))}</a>'
         rest = rest[at + len(a["text"]):]
 
 def div(css, inner, font=SANS): return f'<div style="font-family:{font};{css}">{inner}</div>'
@@ -94,7 +99,7 @@ def wide(url, text):
     # the whole bar is the link, not only the words, so a thumb cannot miss it
     return f'<tr><td bgcolor="{LIT}" align="center" style="background-color:{LIT};padding:0;">' + link(url, text + "&nbsp;&nbsp;&larr;", f"display:block;padding:19px 22px;font-family:{SANS};font-size:20px;line-height:1.3;font-weight:700;color:{INK};text-decoration:none;text-align:center;") + '</td></tr>'
 
-def link(url, text, css="color:#10131F;font-weight:700;"): return f'<a href="{html.escape(url)}" style="{css}">{text}</a>'
+def link(url, text, css="color:#10131F;font-weight:700;"): return f'<a href="{html.escape(url)}" style="{css}">{own(re.search(r"(?:^|;)color:(#[0-9A-F]{6})", css)[1], text)}</a>'
 
 def build(d, number, full=False, mailing=False):
     items = [i for i in l(d.get("items")) if isinstance(i, dict)]; heads = [h for h in l(d.get("headlines")) if s(h.get("title"))]
@@ -139,15 +144,15 @@ def build(d, number, full=False, mailing=False):
         v = vit[k] if k < len(vit) else {}; co, un, nm = area(i); an = [dict(a) for a in l(i.get("anchors")) if s(a.get("text")) and s(a.get("url")).startswith("http")]
         h = div("font-size:13px;font-weight:700;color:#FFFFFF;", tidy(nm) + (" · " + tidy(i["type"]) if s(i.get("type")) else ""))
         h += div("font-size:29px;line-height:1.12;font-weight:900;color:#FFFFFF;padding-top:7px;", title(i["title"]), SERIF)
-        if s(i.get("deck")): h += div("font-size:16px;line-height:1.5;color:#FFFFFF;padding-top:10px;", rich(i["deck"], an))
+        if s(i.get("deck")): h += div("font-size:16px;line-height:1.5;color:#FFFFFF;padding-top:10px;", rich(i["deck"], an, "#FFFFFF"))
         ch = chart(v["chart"], un) if v.get("chart") else ""
         if not ch and s(v.get("key")): ch = div(f"font-size:64px;line-height:1;font-weight:900;letter-spacing:-2px;color:{LIT};padding-top:22px;", ltr(v["key"]), FAT) + div("font-size:15px;line-height:1.4;font-weight:700;color:#FFFFFF;padding-top:8px;", tidy(s(v.get("key_label"))))
         B.append(cell(co, h + ch, "26px 22px 28px 22px"))
         whole = full or k == 0
-        b = "".join(div(f"font-size:17px;line-height:1.7;color:{INK};padding-bottom:13px;", rich(p, an)) for p in (l(i.get("body")) if whole else []))
+        b = "".join(div(f"font-size:17px;line-height:1.7;color:{INK};padding-bottom:13px;", rich(p, an, INK)) for p in (l(i.get("body")) if whole else []))
         if s(i.get("hed")):
             b += table(f'<tr><td valign="top" style="padding:3px 0 0 12px;">{lens()}</td><td valign="top" style="font-family:{SERIF};font-size:18px;line-height:1.45;color:{INK};text-align:right;"><b style="font-family:{SANS};font-size:14px;">נוי:</b> {tidy(i["hed"])}</td></tr>', "margin-top:6px;")
-        if whole and s(i.get("fine_print")): b += div(f"font-size:14px;font-weight:700;color:{INK};padding-top:20px;", "האותיות הקטנות") + div(f"font-size:15px;line-height:1.6;color:{SOFT};", rich(i["fine_print"], an))
+        if whole and s(i.get("fine_print")): b += div(f"font-size:14px;font-weight:700;color:{INK};padding-top:20px;", "האותיות הקטנות") + div(f"font-size:15px;line-height:1.6;color:{SOFT};", rich(i["fine_print"], an, SOFT))
         if whole and s(i.get("action_kind")): b += div(f"font-size:16px;font-weight:700;color:{co};padding-top:18px;", ("משימת השבוע: " if wn == k + 1 else "") + tidy(i["action_kind"])) + div(f"font-size:15px;line-height:1.6;color:{INK};", tidy(s(i.get("action_how"))))
         if not whole: b += button(to(d["date"], k + 1), "להמשך הכתבה")
         # don't touch / one source per line, and a Hebrew letter (כ-) before the minutes: Gmail deletes RLM and word-joiner marks on arrival (seen 2026-12-27), so without the letter "arXiv" and "80" join into one left-to-right run and swap places
@@ -173,11 +178,13 @@ def build(d, number, full=False, mailing=False):
     end = (tidy(d["note"]) + "<br>" if s(d.get("note")) else "") + "הגרפים המונפשים, הנושאים שחוזרים והארכיון נמצאים " + link(to(d["date"]), "באתר") + ". שאלה, בקשה או רעיון לנושא? " + link(PAGE + "?go=letters&src=mail", "כתבו למערכת") + ". המגזין נכתב ונערך אוטומטית, בעזרת AI, בכל יום חמישי. נוי רון הוא דמות בדויה. כל כתבה נכתבה לפי המקור הראשוני."
     # the ad stays the last thing and is marked as one, so that nobody takes it for journalism
     end += '<br><br>מודעה: המגזין הזה הוא פרויקט של רועי כרמלי. ' + link("https://roy-carmelli-portfolio.vercel.app/", "תיק עבודות") + " &nbsp; " + link("https://www.linkedin.com/in/roy-carmelli", "LinkedIn")
-    if mailing: end += '<br><br>קיבלתם את המייל כי נרשמתם ל-ALL U NEED. ' + '<a href="{{ unsubscribe_url }}" style="color:#10131F;font-weight:700;">להסרה מהרשימה</a>'
+    if mailing: end += '<br><br>קיבלתם את המייל כי נרשמתם ל-ALL U NEED. ' + '<a href="{{ unsubscribe_url }}" style="color:#10131F;font-weight:700;">' + own("#10131F", "להסרה מהרשימה") + '</a>'
     B.append(cell(WHITE, div(f"font-size:13px;line-height:1.7;color:{SOFT};", end), "20px 22px 26px 22px"))
     pre = f'<div style="display:none;max-height:0;overflow:hidden;font-size:1px;line-height:1px;color:#FFFFFF;">{tidy(s(d.get("lead_why")))}</div>'
     # don't touch / max-width:none: the mailing service's free template limits every div to 600px, and on a wide screen the mail then sticks to one side
-    out = (f'<div dir="rtl" lang="he" style="margin:0;padding:0;max-width:none;background-color:#FFFFFF;">{pre}<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#FFFFFF" style="background-color:#FFFFFF;"><tr><td align="center" style="padding:0;">'
+    # the free template puts the mail at the left edge of a wide screen; where this rule is kept, it is centred
+    middle = "<style>.newsletter-container{margin:0 auto !important}</style>" if mailing else ""
+    out = (f'{middle}<div dir="rtl" lang="he" style="margin:0;padding:0;max-width:none;background-color:#FFFFFF;">{pre}<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#FFFFFF" style="background-color:#FFFFFF;"><tr><td align="center" style="padding:0;">'
            f'<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" dir="rtl" style="width:100%;max-width:600px;">{"".join(B)}</table></td></tr></table></div>')
     text = f"ALL U NEED - {'גיליון ' + str(number) + ', ' if number else ''}{date}\n{s(d.get('lead'))}\nבגיליון {len(items)} כתבות" + (f" ו-{len(heads)} כותרות" if heads else "") + f", {mins} דקות קריאה.\nלקריאה באתר: {to(d['date'])}"
     return out, s(d.get("lead")) + " | ALL U NEED" + (f", גיליון {number}" if number else ""), text
@@ -189,16 +196,17 @@ def check(out, d, full=False):
     if len(out.encode()) > 100_000: bad.append(f"{len(out.encode())} bytes: Gmail clips a message over about 102 KB")
     for tag in ("div", "table", "tr", "td", "a", "span", "b"):
         if len(re.findall(rf"<{tag}[ >]", out)) != out.count(f"</{tag}>"): bad.append(f"unbalanced <{tag}>")
+    if re.search(r'<a [^>]*>(?!<span style="color:#)', out): bad.append("a link whose text has no colour of its own")
     hrefs = [html.unescape(h) for h in re.findall(r'href="([^"]*)"', out)]
     if hrefs and hrefs[0] != to(d["date"]): bad.append("the first link in the message is not the button to the website")
     bad += [f"a magazine link with a #: {h}" for h in hrefs if h.startswith(PAGE) and "#" in h]
     bad += [f"not a clean https link: {h!r}" for h in hrefs if not re.match(r"https?://[\x21-\x7e]+$", h) and h != "{{ unsubscribe_url }}"]
     want = [i["url"] for i in d["items"]] + [a["url"] for i in (d["items"] if full else d["items"][:1]) for a in l(i.get("anchors"))] + [x["url"] for i in d["items"] for x in l(i.get("links"))] + [h["url"] for h in l(d.get("headlines"))]
     bad += [f"missing link: {u}" for u in want if u not in hrefs]
-    seen = re.sub(r"\s+", " ", re.sub("[\u2060\u200f]", "", html.unescape(re.sub(r"<[^>]+>", "", out)))).replace("\u00a0", " ").replace("\u2011", "-")
+    seen = re.sub(r"\s+", " ", re.sub("[\u2060\u200f]", "", html.unescape(re.sub(r"<style>.*?</style>|<[^>]+>", "", out)))).replace("\u00a0", " ").replace("\u2011", "-")
     for k, i in enumerate(d["items"]):
         for t in [i["title"], i.get("deck"), i.get("hed")] + ([i.get("fine_print"), i.get("action_how")] + l(i.get("body")) if full or k == 0 else []):
-            if s(t) and re.sub(r"\s+", " ", t).strip() not in seen: bad.append(f"text missing or changed: {t[:60]}")
+            if s(t) and re.sub(r"\s+", " ", t.replace("\u2011", "-")).strip() not in seen: bad.append(f"text missing or changed: {t[:60]}")
     return bad, hrefs
 
 if __name__ == "__main__":
